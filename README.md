@@ -26,7 +26,7 @@
 
 ## 给自制控制板接信号之前，看端口而不是猜针号
 
-![64 引脚控制板功能分配（源码示意，非接线原理图）](docs/images/pin-map.svg)
+![64 引脚控制板功能分配（源码示意，非接线原理图）](docs/images/pin-map-zh.svg)
 
 源码 [MTU pin 初始化](src/smc_gen/Config_MTU3_MTU4/Config_MTU3_MTU4.c#L101-L123)、[ADC0 pin 初始化](src/smc_gen/Config_S12AD0/Config_S12AD0.c#L85-L99)、[通用 pin 生成文件](src/smc_gen/r_pincfg/Pin.c#L43-L89) 与 [驱动读值/写比较寄存器](motor_module/Config_MOTOR/Config_MOTOR.c#L287-L344) 共同确定了下面的信号用途。这里使用 MCU 端口名，不捏造控制板排针号。
 
@@ -63,7 +63,7 @@ Vdc    = ADDR3 × Vdc/count
 
 其中 4095 来自 [Config_MOTOR.h](motor_module/Config_MOTOR/Config_MOTOR.h#L246-L251)，0x78C 和注释里的 0x781 来自 [r_motor_module_cfg.h](motor_module/cfg/r_motor_module_cfg.h#L51-L65)，不是通用 12 位 ADC 必须这么定义。驱动的减法方向是 **零点 − ADC 原始值**（电流极性由软件这样定义，不能用另一个板的同名采样通道直接套用）。见 [实际换算](motor_module/driver_rx/r_motor_driver.c#L117-L128)。
 
-![不同固定零点对计数—电流曲线的影响（计算值）](docs/images/adc-offset.svg)
+![不同固定零点对计数—电流曲线的影响（计算值）](docs/images/adc-offset-zh.svg)
 
 以注释中 0x781 的零电流计数为条件：
 
@@ -103,7 +103,7 @@ Vdc    = ADDR3 × Vdc/count
 
 ## 用数字看懂一拍控制，别从项目名推断
 
-![从 MTU 触发到 ADC 结束中断、FOC 以及偏置校准（时序逻辑示意）](docs/images/control-timing.svg)
+![从 MTU 触发到 ADC 结束中断、FOC 以及偏置校准（时序逻辑示意）](docs/images/control-timing-zh.svg)
 
 真正的初始化来自 [R_CGC_Create 与外围 Create](src/smc_gen/general/r_cg_hardware_setup.c#L67-L98)：生成的 S12AD2、CMT0、IWDT、POE、MTU3/4、S12AD0 等。另一个 `motor_module/Config_MOTOR/Config_MOTOR.c` 的 Create 中旧 MTU/ADC 初始化代码被 `#if 0` 保护，实际两分流 wrapper 负责停/开输出、写 duty、启动 ADC；其 StartTimerCount 调用生成的 MTU Start。不要同时维护两个初始化副本。
 
